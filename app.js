@@ -1,11 +1,14 @@
 const myLibrary = [];
 
-function Book(title, author, pages) {
-  // the constructor...
-  this.id = crypto.randomUUID();
-  this.title = title;
-  this.author = author;
-  this.pages = pages;
+class Book {
+  constructor(title, author, pages) {
+    // the constructor...
+    this.id = crypto.randomUUID();
+    this.title = title;
+    this.author = author;
+    this.pages = pages;
+    this.read = false;
+  }
 }
 
 function addBookToLibrary(title, author, pages, library) {
@@ -14,26 +17,59 @@ function addBookToLibrary(title, author, pages, library) {
   library.push(book);
 }
 
-function getBookInfo(library) {
-  const info = [];
+function showBookInfo(library) {
+  books.innerHTML = "";
   for (const book of library) {
-    info.push({
-      id: book.id,
-      title: book.title,
-      author: book.author,
-      pages: book.pages,
+    const bookDiv = document.createElement("div");
+    const bookButtons = document.createElement("div");
+    const bookTitle = Object.assign(document.createElement("h3"), {innerText: `${book.title}`});
+    const bookInfo = document.createElement("p");
+    const bookRead = Object.assign(document.createElement("button"), {innerText: "Mark as Read", className: "book-read"});    
+    const bookDel = Object.assign(document.createElement("button"), {innerText: "Delete", className: "book-del"});
+
+    bookInfo.innerText = `Author: ${book.author}, Pages: ${book.pages}, Read: ${book.read}`;
+
+    bookRead.addEventListener("click", (event) => {
+      const bookReadBtn = document.querySelector(".book-read");
+      console.log(event.target);
+      const bookId = event.target.parentNode.dataset.id;
+      for (let book of myLibrary) {
+        if (book.id === bookId) {
+          if (book.read === true) {
+            book.read = true;
+          } else {
+            book.read = false;
+          }
+        }
+      }
+      showBookInfo(myLibrary);
     });
+     
+    bookButtons.append(bookRead, bookDel);
+    bookButtons.setAttribute("data-id", book.id);
+    bookDiv.append(bookTitle, bookInfo, bookButtons);
+    books.appendChild(bookDiv);
   }
-  return info;
 }
 
-function main() {
-  const modal = document.body.querySelector("dialog");
-  const newBookBtn = document.body.querySelector("button");
-  newBookBtn.innerText = "Add New Book Here";
-  newBookBtn.addEventListener("click", () => {
-    modal.showModal();
-  });
-}
+const dialog = document.querySelector("dialog");
+const form = document.querySelector("dialog form");
+const newBookBtn = document.querySelector("#new-book");
+const books = document.querySelector(".books");
+newBookBtn.innerText = "New Book";
+newBookBtn.addEventListener("click", (event) => {
+  dialog.showModal();
+});
+document.querySelector("#close").addEventListener("click", (event) => {
+  dialog.close();
+});
 
-main();
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const formData = new FormData(form);
+  const title = formData.get("title");
+  const author = formData.get("author");
+  const pages = formData.get("pages");
+  addBookToLibrary(title, author, pages, myLibrary);
+  showBookInfo(myLibrary);
+});
