@@ -22,7 +22,7 @@ function showBookInfo(library) {
   for (const book of library) {
     const bookDiv = document.createElement("div");
     const bookButtons = document.createElement("div");
-    const bookTitle = Object.assign(document.createElement("h3"), {innerText: `${book.title}`});
+    const bookTitle = Object.assign(document.createElement("h3"), {innerText: `${library.indexOf(book) + 1}. ${book.title}`});
     const bookInfo = document.createElement("p");
     const bookRead = Object.assign(document.createElement("button"), {innerText: "Mark as Read", className: "book-read"});    
     const bookDel = Object.assign(document.createElement("button"), {innerText: "Delete", className: "book-del"});
@@ -30,19 +30,24 @@ function showBookInfo(library) {
     bookInfo.innerText = `Author: ${book.author}, Pages: ${book.pages}, Read: ${book.read}`;
 
     bookRead.addEventListener("click", (event) => {
-      const bookReadBtn = document.querySelector(".book-read");
-      console.log(event.target);
       const bookId = event.target.parentNode.dataset.id;
       for (let book of myLibrary) {
         if (book.id === bookId) {
           if (book.read === true) {
-            book.read = true;
-          } else {
             book.read = false;
+          } else {
+            book.read = true;
           }
         }
       }
       showBookInfo(myLibrary);
+    });
+
+    bookDel.addEventListener("click", (event) => {
+      const bookId = event.target.parentNode.dataset.id;
+      const bookIndex = myLibrary.findIndex(book => book.id === bookId);
+      if (bookIndex >= 0) {myLibrary.splice(bookIndex, 1);};
+            showBookInfo(myLibrary);
     });
      
     bookButtons.append(bookRead, bookDel);
